@@ -1,0 +1,29 @@
+<!-- frontend/dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+</head>
+<body>
+  <h1>Welcome to Dashboard</h1>
+  <ul id="course-list"></ul>
+
+  <script>
+    fetch("http://localhost:5000/api/courses", {
+        method: "GET",
+        credentials: "include",
+    })
+      .then(res => res.json())
+      .then(data => {
+        const list = document.getElementById("course-list");
+        data.forEach(course => {
+          const item = document.createElement("li");
+          item.textContent = `${course.name}`;
+          list.appendChild(item);
+        });
+      })
+      .catch(err => console.error("Error loading dashboard:", err));
+  </script>
+</body>
+</html>
