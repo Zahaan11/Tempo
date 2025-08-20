@@ -43,14 +43,17 @@ cur.execute("""
 CREATE TABLE IF NOT EXISTS events (
     id SERIAL PRIMARY KEY,
     user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    class_id INTEGER REFERENCES class(id) ON DELETE CASCADE DEFAULT NULL,
     title TEXT NOT NULL,
-    start_time TIMESTAMP NOT NULL,
-    end_time TIMESTAMP NOT NULL,
-    length INTEGER
+    startTime TIMESTAMP NOT NULL,
+    endTime TIMESTAMP NOT NULL,
+    dueDate TIMESTAMP NOT NULL,
+    completed INTEGER DEFAULT 0,
+    priority TEXT DEFAULT 'medium',
+    estimatedTime INTEGER,
     description TEXT,
     location TEXT,
     type TEXT,
-    super TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 """)

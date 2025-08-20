@@ -156,9 +156,7 @@ def login():
     except Exception as e:
         return jsonify({"error": f"Login failed: {str(e)}"}), 500
 
-
-
-
+@app.route("/api/add-event", methods=["POST"])
 def addDeadline(user_id, title, desc, time, loc, super_="self"):
 
     conn = get_db()
@@ -178,6 +176,7 @@ def addDeadline(user_id, title, desc, time, loc, super_="self"):
         "deadline",
         super_
     ))
+
 
 def updateFree(desc, user_id, timezone):
     try:
@@ -207,28 +206,191 @@ def updateFree(desc, user_id, timezone):
         Users timezone: {timezone}
 
         Example output where the user's timezone is Eastern Standard Time:
+        1. Example: User says "I am free every day from 2pm to 4pm next week" but events 12 and 17 conflict with this alloted block
         [
-            [
-                213,
-                5126,
-                432,
-                1,
-                98
-            ],
+            [12, 17],
             [
                 {
                     "title": "Free",
                     "description": "User is free",
-                    "start_time": "2025-07-02T14:00:00-04:00",
-                    "end_time": "2025-07-02T17:00:00-04:00",
+                    "start_time": "2025-08-11T14:00:00-04:00",
+                    "end_time": "2025-08-11T16:00:00-04:00",
                     "type": "free"
                 },
                 {
                     "title": "Free",
                     "description": "User is free",
-                    "start_time": "2025-08-02T12:00:00-04:00",
-                    "end_time": "2025-08-02T14:00:00-04:00",
+                    "start_time": "2025-08-12T14:00:00-04:00",
+                    "end_time": "2025-08-12T16:00:00-04:00",
                     "type": "free"
+                }
+            ]
+        ]
+
+        2. Example: User says "Break from work between 1pm and 1:30pm today"
+        [
+            [],
+            [
+                {
+                    "title": "Lunch Break",
+                    "description": "Short break from work",
+                    "start_time": "2025-08-10T13:00:00-04:00",
+                    "end_time": "2025-08-10T13:30:00-04:00",
+                    "type": "break"
+                }
+            ]
+        ]
+
+        3. Example: User says "Team meeting on August 12 at 9am for one hour for a project discussion"
+        [
+            [],
+            [
+                {
+                    "title": "Team Meeting",
+                    "description": "Weekly project discussion",
+                    "start_time": "2025-08-12T09:00:00-04:00",
+                    "end_time": "2025-08-12T10:00:00-04:00",
+                    "type": "meeting"
+                }
+            ]
+        ]
+
+        4. Example: User says "Biology class on Tuesdays and Thursdays from 10am to 11:30am for the next month"
+        [
+            [],
+            [
+                {
+                    "title": "Biology Class",
+                    "description": "Intro to Biology lecture",
+                    "start_time": "2025-08-05T10:00:00-04:00",
+                    "end_time": "2025-08-05T11:30:00-04:00",
+                    "type": "class"
+                },
+                {
+                    "title": "Biology Class",
+                    "description": "Intro to Biology lecture",
+                    "start_time": "2025-08-07T10:00:00-04:00",
+                    "end_time": "2025-08-07T11:30:00-04:00",
+                    "type": "class"
+                },
+                {
+                    "title": "Biology Class",
+                    "description": "Intro to Biology lecture",
+                    "start_time": "2025-08-12T10:00:00-04:00",
+                    "end_time": "2025-08-12T11:30:00-04:00",
+                    "type": "class"
+                },
+                {
+                    "title": "Biology Class",
+                    "description": "Intro to Biology lecture",
+                    "start_time": "2025-08-14T10:00:00-04:00",
+                    "end_time": "2025-08-14T11:30:00-04:00",
+                    "type": "class"
+                },
+                {
+                    "title": "Biology Class",
+                    "description": "Intro to Biology lecture",
+                    "start_time": "2025-08-19T10:00:00-04:00",
+                    "end_time": "2025-08-19T11:30:00-04:00",
+                    "type": "class"
+                },
+                {
+                    "title": "Biology Class",
+                    "description": "Intro to Biology lecture",
+                    "start_time": "2025-08-21T10:00:00-04:00",
+                    "end_time": "2025-08-21T11:30:00-04:00",
+                    "type": "class"
+                },
+                {
+                    "title": "Biology Class",
+                    "description": "Intro to Biology lecture",
+                    "start_time": "2025-08-26T10:00:00-04:00",
+                    "end_time": "2025-08-26T11:30:00-04:00",
+                    "type": "class"
+                },
+                {
+                    "title": "Biology Class",
+                    "description": "Intro to Biology lecture",
+                    "start_time": "2025-08-28T10:00:00-04:00",
+                    "end_time": "2025-08-28T11:30:00-04:00",
+                    "type": "class"
+                }
+            ]
+        ]
+
+        5. Example: User says "Assignment deadline is September 1 at 5pm"
+        [
+            [],
+            [
+                {
+                    "title": "Assignment Due",
+                    "description": "Submit research paper",
+                    "start_time": "2025-09-01T17:00:00-04:00",
+                    "end_time": "2025-09-01T17:00:00-04:00",
+                    "type": "deadline"
+                }
+            ]
+        ]
+
+        6. Example: User says "Working on project from 8am to noon tomorrow"
+        [
+            [],
+            [
+                {
+                    "title": "Project Work Time",
+                    "description": "Focused work session for client project",
+                    "start_time": "2025-08-11T08:00:00-04:00",
+                    "end_time": "2025-08-11T12:00:00-04:00",
+                    "type": "work time"
+                }
+            ]
+        ]
+
+        7. Example: User says "Doctor appointment next Monday at 3pm for 30 minutes"
+        [
+            [],
+            [
+                {
+                    "title": "Doctor Appointment",
+                    "description": "Routine checkup",
+                    "start_time": "2025-08-18T15:00:00-04:00",
+                    "end_time": "2025-08-18T15:30:00-04:00",
+                    "type": "appointment"
+                }
+            ]
+        ]
+
+        8. Example: User says "Vacation from August 20 to August 25"
+        [
+            [],
+            [
+                {
+                    "title": "Vacation",
+                    "description": "Trip to the mountains",
+                    "start_time": "2025-08-20T00:00:00-04:00",
+                    "end_time": "2025-08-25T23:59:59-04:00",
+                    "type": "personal"
+                }
+            ]
+        ]
+
+        9. Example: User says "Call with supplier every Friday at 11am for 2 weeks"
+        [
+            [],
+            [
+                {
+                    "title": "Supplier Call",
+                    "description": "Weekly status update",
+                    "start_time": "2025-08-15T11:00:00-04:00",
+                    "end_time": "2025-08-15T12:00:00-04:00",
+                    "type": "call"
+                },
+                {
+                    "title": "Supplier Call",
+                    "description": "Weekly status update",
+                    "start_time": "2025-08-22T11:00:00-04:00",
+                    "end_time": "2025-08-22T12:00:00-04:00",
+                    "type": "call"
                 }
             ]
         ]
@@ -266,8 +428,57 @@ def updateFree(desc, user_id, timezone):
     except Exception as e:
         raise Exception(f"Update free time failed: {str(e)}")
 
-@app.route("/api/update-schedule", methods=["POST"])
-def update_schedule():
+@app.route("/api/addAssignment", methods=["POST"])
+def addAssignment():
+    try:
+        data = request.get_json()
+        user_id = data.get("user_id")
+        class_id = data.get("class_id", None)  # Optional class ID
+        if class_id is not None:
+            class_id = int(class_id)
+        title = data.get("title")
+        description = data.get("description")
+        start_time = data.get("start_time")
+        end_time = data.get("end_time")
+        due_date = data.get("due_date", start_time)  # Default to start_time if not provided
+        if start_time:
+            start_time = datetime.fromisoformat(start_time)
+        if end_time:
+            end_time = datetime.fromisoformat(end_time)
+        if due_date:
+            due_date = datetime.fromisoformat(due_date)
+        if not start_time and due_date:
+            start_time = due_date
+            end_time = due_date
+        if end_time and start_time and end_time < start_time: 
+            return jsonify({"error": "End time cannot be before start time"}), 400
+        if not start_time and not due_date:
+            return jsonify({"error": "Start time or due date must be provided"}), 400
+        priority = data.get("priority", "medium")  # Default priority
+        location = data.get("location", "")
+        type_ = data.get("type", "assignment")
+
+        if not user_id or not title or not type_:
+            return jsonify({"error": "Missing required fields"}), 400
+
+        addEvent(
+            user_id,
+            class_id,
+            title,
+            start_time,
+            end_time,
+            due_date,
+            priority,
+            description,
+            location,
+            type_
+        )
+        return jsonify({"status": "success"})
+    except Exception as e:
+        return jsonify({"error": f"Add assignment failed: {str(e)}"}), 500
+
+@app.route("/api/update", methods=["POST"])
+def update():
     try:
         data = request.get_json()
         user_id = data.get("user_id")
@@ -383,6 +594,7 @@ def oauth2callback():
 
     return redirect("/dashboard.html")
 
+#not done yet
 @app.route("/api/courses")
 def get_courses():
     user_id = session.get("user_id")
