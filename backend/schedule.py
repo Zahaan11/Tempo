@@ -8,29 +8,30 @@ def get_db():
         g.db.row_factory = sqlite3.Row
     return g.db
 
-def addEvent(user_id, title, description, start_time, end_time, location="", type_="event", super_="self"):
+def addEvent(user_id, class_id, title, start_time, end_time, due_date, priority, description, location, type_):
     """
     Add a new event to the user's schedule.
     """
     conn = get_db()
     cur = conn.cursor()
     cur.execute("""
-        INSERT INTO events (user_id, title, start_time, end_time, length, description, location, type, super)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+        INSERT INTO events (user_id, class_id, title, start_time, end_time, due_date, priority, description, location, type)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
     """, (
         user_id,
+        class_id,
         title,
         start_time,
         end_time,
-        int((end_time - start_time).total_seconds() / 60),
+        due_date,
+        priority,
         description,
         location,
         type_,
-        super_
     ))
     conn.commit()
 
-def update_event(event_id, user_id, title=None, description=None, start_time=None, end_time=None, location=None, type_=None, super_=None):
+def update_event(event_id, user_id, title=None, description=None, start_time=None, end_time=None, due_date=None, priority=None, location=None, type_=None):
     """
     Update an existing event in the user's schedule.
     """
@@ -50,15 +51,18 @@ def update_event(event_id, user_id, title=None, description=None, start_time=Non
     if end_time:
         fields.append("end_time = ?")
         values.append(end_time)
+    if due_date:
+        fields.append("due_date = ?")
+        values.append(due_date)
     if location:
         fields.append("location = ?")
         values.append(location)
     if type_:
         fields.append("type = ?")
         values.append(type_)
-    if super_:
-        fields.append("super = ?")
-        values.append(super_)
+    if priority:
+        fields.append("priority = ?")
+        values.append(priority)
     values.append(event_id)
     values.append(user_id)
 
